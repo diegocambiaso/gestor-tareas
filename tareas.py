@@ -228,3 +228,30 @@ def eliminar_tarea(ruta_db: str | Path, tarea_id: int) -> None:
         )
         if cursor.rowcount == 0:
             raise TareaNoEncontradaError(f"No se encontró la tarea con id {tarea_id}.")
+
+
+def obtener_resumen(ruta_db: str | Path) -> dict[str, Any]:
+    """Devuelve el total de tareas y su distribución por estado y prioridad."""
+    por_estado = {estado: 0 for estado in ESTADOS_VALIDOS}
+    por_prioridad = {prioridad: 0 for prioridad in PRIORIDADES_VALIDAS}
+
+    with _conectar(ruta_db) as conexion:
+        filas_estado = conexion.execute(
+            "SELECT estado, COUNT(*) AS cantidad FROM tareas GROUP BY estado"
+        ).fetchall()
+        filas_prioridad = conexion.execute(
+            "SELECT prioridad, COUNT(*) AS cantidad FROM tareas GROUP BY prioridad"
+        ).fetchall()
+
+    for fila in filas_estado:
+        por_estado[fila["estado"]] = fila["cantidad"]
+
+    for fila in filas_prioridad:
+        por_prioridad[fila["prioridad"]] = fila["cantidad"]
+
+    total = sum(por_estado.values())
+    return {
+        "total": total,
+        "por_estado": por_estado,
+        "por_prioridad": por_prioridad,
+    }

@@ -13,6 +13,7 @@ from tareas import (
     eliminar_tarea,
     inicializar_db,
     listar_tareas,
+    obtener_resumen,
     obtener_tarea,
 )
 
@@ -113,12 +114,23 @@ class TestTareas(unittest.TestCase):
         )
         self.assertEqual([t["id"] for t in altas_pendientes], [t2["id"]])
 
+        sin_coincidencias = listar_tareas(
+            self.ruta_db, estado="completada", prioridad="baja"
+        )
+        self.assertEqual(sin_coincidencias, [])
+
     def test_listar_tareas_valida_filtros(self) -> None:
         with self.assertRaises(ErrorValidacionTarea):
             listar_tareas(self.ruta_db, estado="desconocido")
 
         with self.assertRaises(ErrorValidacionTarea):
             listar_tareas(self.ruta_db, prioridad="critica")
+
+        with self.assertRaises(ErrorValidacionTarea):
+            listar_tareas(self.ruta_db, estado="desconocido", prioridad="alta")
+
+        with self.assertRaises(ErrorValidacionTarea):
+            listar_tareas(self.ruta_db, estado="pendiente", prioridad="critica")
 
     def test_obtener_tarea_existente_y_no_encontrada(self) -> None:
         creada = crear_tarea(self.ruta_db, "Leer documentación", descripcion="SQLite")
@@ -195,6 +207,44 @@ class TestTareas(unittest.TestCase):
 
         with self.assertRaises(TareaNoEncontradaError):
             eliminar_tarea(self.ruta_db, tarea["id"])
+
+    def test_obtener_resumen_db_vacia(self) -> None:
+        resumen = obtener_resumen(self.ruta_db)
+        self.assertEqual(
+            resumen,
+            {
+                "total": 0,
+                "por_estado": {"pendiente": 0, "completada": 0},
+                "por_prioridad": {"baja": 0, "media": 0, "alta": 0},
+            },
+        )
+
+    def test_obtener_resumen_con_tareas_actualizaciones_y_eliminacion(self) -> None:
+        t1 = crear_tarea(self.ruta_db, "T1", prioridad="baja", estado="pendiente")
+        t2 = crear_tarea(self.ruta_db, "T2", prioridad="media", estado="pendiente")
+        crear_tarea(self.ruta_db, "T3", prioridad="alta", estado="pendiente")
+        crear_tarea(self.ruta_db, "T4", prioridad="alta", estado="completada")
+
+        self.assertEqual(
+            obtener_resumen(self.ruta_db),
+            {
+                "total": 4,
+                "por_estado": {"pendiente": 3, "completada": 1},
+                "por_prioridad": {"baja": 1, "media": 1, "alta": 2},
+            },
+        )
+
+        actualizar_tarea(self.ruta_db, t1["id"], estado="completada", prioridad="alta")
+        eliminar_tarea(self.ruta_db, t2["id"])
+
+        self.assertEqual(
+            obtener_resumen(self.ruta_db),
+            {
+                "total": 3,
+                "por_estado": {"pendiente": 1, "completada": 2},
+                "por_prioridad": {"baja": 0, "media": 0, "alta": 3},
+            },
+        )
 
 
 if __name__ == "__main__":
