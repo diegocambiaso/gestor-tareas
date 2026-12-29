@@ -19,6 +19,7 @@ from tareas import (
     eliminar_tarea,
     inicializar_db,
     listar_tareas,
+    obtener_resumen,
     obtener_tarea,
 )
 
@@ -88,6 +89,23 @@ class TareaRespuesta(BaseModel):
     prioridad: Prioridad
     estado: Estado
     creada_en: str
+
+
+class ResumenPorEstado(BaseModel):
+    pendiente: int
+    completada: int
+
+
+class ResumenPorPrioridad(BaseModel):
+    baja: int
+    media: int
+    alta: int
+
+
+class ResumenRespuesta(BaseModel):
+    total: int
+    por_estado: ResumenPorEstado
+    por_prioridad: ResumenPorPrioridad
 
 
 app = FastAPI(title="gestor-tareas", lifespan=lifespan)
@@ -167,3 +185,10 @@ def eliminar_tarea_endpoint(
 ) -> dict[str, object]:
     eliminar_tarea(ruta_db, tarea_id)
     return {"eliminada": True, "id": tarea_id}
+
+
+@app.get("/resumen", response_model=ResumenRespuesta)
+def obtener_resumen_endpoint(
+    ruta_db: str = Depends(_obtener_db),
+) -> dict[str, object]:
+    return obtener_resumen(ruta_db)

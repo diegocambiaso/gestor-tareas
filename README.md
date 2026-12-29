@@ -48,6 +48,37 @@ La ruta de la base de datos SQLite puede configurarse mediante la variable de en
 
 La documentación interactiva estará disponible en `http://127.0.0.1:8000/docs`.
 
+## Ejemplos de uso
+
+Filtrar tareas por estado y prioridad:
+
+```bash
+curl "http://127.0.0.1:8000/tareas?estado=pendiente&prioridad=alta"
+```
+
+Obtener el resumen de tareas:
+
+```bash
+curl "http://127.0.0.1:8000/resumen"
+```
+
+Ejemplo de respuesta de `GET /resumen`:
+
+```json
+{
+  "total": 2,
+  "por_estado": {
+    "pendiente": 1,
+    "completada": 1
+  },
+  "por_prioridad": {
+    "baja": 1,
+    "media": 0,
+    "alta": 1
+  }
+}
+```
+
 ## Ejecutar pruebas
 
 ```bash

@@ -139,6 +139,74 @@ class TestAPI(unittest.TestCase):
         self.assertEqual(obtener.status_code, 200)
         self.assertEqual(obtener.json(), original)
 
+    def test_filtros_combinados_en_listar_tareas(self) -> None:
+        t1 = self.client.post("/tareas", json={"titulo": "Baja pendiente", "prioridad": "baja"}).json()
+        t2 = self.client.post("/tareas", json={"titulo": "Alta pendiente", "prioridad": "alta"}).json()
+        t3 = self.client.post("/tareas", json={"titulo": "Alta completada", "prioridad": "alta"}).json()
+        patch_resp = self.client.patch(f"/tareas/{t3['id']}", json={"estado": "completada"})
+        self.assertEqual(patch_resp.status_code, 200)
+
+        pendientes = self.client.get("/tareas", params={"estado": "pendiente"})
+        self.assertEqual(pendientes.status_code, 200)
+        self.assertEqual([t["id"] for t in pendientes.json()], [t1["id"], t2["id"]])
+
+        altas = self.client.get("/tareas", params={"prioridad": "alta"})
+        self.assertEqual(altas.status_code, 200)
+        self.assertEqual([t["id"] for t in altas.json()], [t2["id"], t3["id"]])
+
+        altas_pendientes = self.client.get(
+            "/tareas", params={"estado": "pendiente", "prioridad": "alta"}
+        )
+        self.assertEqual(altas_pendientes.status_code, 200)
+        self.assertEqual([t["id"] for t in altas_pendientes.json()], [t2["id"]])
+
+        sin_coincidencias = self.client.get(
+            "/tareas", params={"estado": "completada", "prioridad": "baja"}
+        )
+        self.assertEqual(sin_coincidencias.status_code, 200)
+        self.assertEqual(sin_coincidencias.json(), [])
+
+    def test_filtros_invalidos_en_listar_tareas_devuelven_422(self) -> None:
+        casos_invalidos = [
+            {"estado": "en_progreso"},
+            {"prioridad": "critica"},
+            {"estado": "invalido", "prioridad": "alta"},
+            {"estado": "pendiente", "prioridad": "invalida"},
+        ]
+        for params in casos_invalidos:
+            with self.subTest(params=params):
+                respuesta = self.client.get("/tareas", params=params)
+                self.assertEqual(respuesta.status_code, 422)
+
+    def test_obtener_resumen(self) -> None:
+        vacio = self.client.get("/resumen")
+        self.assertEqual(vacio.status_code, 200)
+        self.assertEqual(
+            vacio.json(),
+            {
+                "total": 0,
+                "por_estado": {"pendiente": 0, "completada": 0},
+                "por_prioridad": {"baja": 0, "media": 0, "alta": 0},
+            },
+        )
+
+        t1 = self.client.post("/tareas", json={"titulo": "T1", "prioridad": "baja"}).json()
+        t2 = self.client.post("/tareas", json={"titulo": "T2", "prioridad": "media"}).json()
+        self.client.post("/tareas", json={"titulo": "T3", "prioridad": "alta"})
+        self.client.patch(f"/tareas/{t1['id']}", json={"estado": "completada"})
+        self.client.delete(f"/tareas/{t2['id']}")
+
+        resumen = self.client.get("/resumen")
+        self.assertEqual(resumen.status_code, 200)
+        self.assertEqual(
+            resumen.json(),
+            {
+                "total": 2,
+                "por_estado": {"pendiente": 1, "completada": 1},
+                "por_prioridad": {"baja": 1, "media": 0, "alta": 1},
+            },
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
