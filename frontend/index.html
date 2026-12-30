@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestor de Tareas</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="encabezado">
+    <div class="contenedor">
+      <h1>Gestor de Tareas</h1>
+      <section id="resumen-barra" class="resumen-barra" aria-label="Resumen de tareas">
+        <div class="resumen-tarjeta">
+          <span class="resumen-etiqueta">Total</span>
+          <strong id="resumen-total" class="resumen-valor">0</strong>
+        </div>
+        <div class="resumen-tarjeta resumen-pendientes">
+          <span class="resumen-etiqueta">Pendientes</span>
+          <strong id="resumen-pendientes" class="resumen-valor">0</strong>
+        </div>
+        <div class="resumen-tarjeta resumen-completadas">
+          <span class="resumen-etiqueta">Completadas</span>
+          <strong id="resumen-completadas" class="resumen-valor">0</strong>
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <main class="contenedor principal">
+    <div id="mensaje-estado" class="mensaje" role="alert" aria-live="polite" hidden></div>
+
+    <section class="panel" aria-labelledby="titulo-nueva-tarea">
+      <h2 id="titulo-nueva-tarea">Nueva tarea</h2>
+      <form id="form-nueva-tarea" class="formulario-tarea" novalidate>
+        <div class="campo">
+          <label for="input-titulo">Título *</label>
+          <input
+            id="input-titulo"
+            name="titulo"
+            type="text"
+            placeholder="Ej. Revisar documentación"
+            required
+          >
+        </div>
+
+        <div class="campo">
+          <label for="input-descripcion">Descripción</label>
+          <textarea
+            id="input-descripcion"
+            name="descripcion"
+            rows="2"
+            placeholder="Detalles opcionales de la tarea"
+          ></textarea>
+        </div>
+
+        <div class="fila-acciones">
+          <div class="campo campo-prioridad">
+            <label for="input-prioridad">Prioridad</label>
+            <select id="input-prioridad" name="prioridad">
+              <option value="baja">Baja</option>
+              <option value="media" selected>Media</option>
+              <option value="alta">Alta</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primario">Agregar tarea</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="titulo-lista-tareas">
+      <div class="cabecera-lista">
+        <h2 id="titulo-lista-tareas">Tareas</h2>
+        <div class="barra-filtros">
+          <div class="filtro">
+            <label for="filtro-estado">Estado</label>
+            <select id="filtro-estado">
+              <option value="">Todos</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="completada">Completada</option>
+            </select>
+          </div>
+          <div class="filtro">
+            <label for="filtro-prioridad">Prioridad</label>
+            <select id="filtro-prioridad">
+              <option value="">Todas</option>
+              <option value="baja">Baja</option>
+              <option value="media">Media</option>
+              <option value="alta">Alta</option>
+            </select>
+          </div>
+          <button id="btn-limpiar-filtros" type="button" class="btn btn-secundario">
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <p id="estado-vacio" class="estado-vacio" hidden>No hay tareas que coincidan con los filtros actuales.</p>
+      <ul id="lista-tareas" class="lista-tareas"></ul>
+    </section>
+  </main>
+</body>
+</html>

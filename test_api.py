@@ -207,6 +207,51 @@ class TestAPI(unittest.TestCase):
             },
         )
 
+    def test_interfaz_web_en_app_devuelve_html(self) -> None:
+        html = self.client.get("/app/")
+        self.assertEqual(html.status_code, 200)
+        self.assertIn("text/html", html.headers.get("content-type", ""))
+        self.assertIn("<html", html.text.lower())
+        self.assertIn("Gestor de Tareas", html.text)
+
+        css = self.client.get("/app/styles.css")
+        self.assertEqual(css.status_code, 200)
+        self.assertIn("text/css", css.headers.get("content-type", ""))
+
+        js = self.client.get("/app/app.js")
+        self.assertEqual(js.status_code, 200)
+        self.assertIn("javascript", js.headers.get("content-type", ""))
+
+    def test_cabeceras_cors_activas(self) -> None:
+        respuesta = self.client.get(
+            "/tareas", headers={"Origin": "http://localhost:5500"}
+        )
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(
+            respuesta.headers.get("access-control-allow-origin"),
+            "http://localhost:5500",
+        )
+
+        preflight = self.client.options(
+            "/tareas",
+            headers={
+                "Origin": "http://127.0.0.1:3000",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+        self.assertEqual(preflight.status_code, 200)
+        self.assertEqual(
+            preflight.headers.get("access-control-allow-origin"),
+            "http://127.0.0.1:3000",
+        )
+        self.assertIn("POST", preflight.headers.get("access-control-allow-methods", ""))
+
+        externa = self.client.get(
+            "/tareas", headers={"Origin": "https://externo.example"}
+        )
+        self.assertNotIn("access-control-allow-origin", externa.headers)
+
 
 if __name__ == "__main__":
     unittest.main()
