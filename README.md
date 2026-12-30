@@ -5,7 +5,8 @@ Gestor de tareas en Python con persistencia en SQLite utilizando únicamente la 
 ## Estructura
 
 - `tareas.py`: lógica de negocio, validaciones, excepciones propias (`ErrorValidacionTarea`, `TareaNoEncontradaError`) y operaciones CRUD sobre SQLite con consultas parametrizadas.
-- `api.py`: API REST con FastAPI y Pydantic que reutiliza las funciones de `tareas.py`.
+- `api.py`: API REST con FastAPI y Pydantic que reutiliza las funciones de `tareas.py`, habilita CORS local y sirve el frontend en `/app`.
+- `frontend/`: interfaz web en HTML, CSS y JavaScript puro (`index.html`, `styles.css`, `app.js`).
 - `test_tareas.py`: pruebas unitarias con `unittest` usando bases de datos temporales (`tempfile`).
 - `test_api.py`: pruebas de integración de la API con `unittest` y `TestClient`.
 - `requirements.txt`: dependencias de la API y pruebas (`fastapi`, `uvicorn`, `httpx`).
@@ -46,7 +47,7 @@ uvicorn api:app --reload
 
 La ruta de la base de datos SQLite puede configurarse mediante la variable de entorno `TAREAS_DB` (por defecto `tareas.db`).
 
-La documentación interactiva estará disponible en `http://127.0.0.1:8000/docs`.
+La interfaz web estará disponible en `http://127.0.0.1:8000/app/` y la documentación interactiva en `http://127.0.0.1:8000/docs`.
 
 ## Ejemplos de uso
 

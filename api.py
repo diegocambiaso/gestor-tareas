@@ -5,10 +5,13 @@ Reutiliza la lógica y validaciones de `tareas.py` sin duplicar consultas SQL.
 
 from contextlib import asynccontextmanager
 import os
+from pathlib import Path
 from typing import AsyncIterator, Literal
 
 from fastapi import Depends, FastAPI, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, field_validator, model_validator
 
 from tareas import (
@@ -108,7 +111,24 @@ class ResumenRespuesta(BaseModel):
     por_prioridad: ResumenPorPrioridad
 
 
+DIRECTORIO_FRONTEND = Path(__file__).resolve().parent / "frontend"
+
 app = FastAPI(title="gestor-tareas", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:8000",
+        "http://localhost:8000",
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "http://127.0.0.1:3000",
+        "http://localhost:3000",
+    ],
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.exception_handler(TareaNoEncontradaError)
@@ -192,3 +212,10 @@ def obtener_resumen_endpoint(
     ruta_db: str = Depends(_obtener_db),
 ) -> dict[str, object]:
     return obtener_resumen(ruta_db)
+
+
+app.mount(
+    "/app",
+    StaticFiles(directory=str(DIRECTORIO_FRONTEND), html=True),
+    name="frontend",
+)
